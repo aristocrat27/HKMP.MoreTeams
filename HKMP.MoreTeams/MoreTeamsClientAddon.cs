@@ -1,20 +1,33 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using Hkmp.Api.Client;
 using Hkmp.Api.Client.Networking;
 using Hkmp.Game;
 using Hkmp.Networking.Packet;
+using System;
+using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 namespace HKMP.MoreTeams;
 
-public sealed class MoreTeamsClientAddon : ClientAddon {
-    private static MoreTeamsClientAddon _instance;
+public sealed class MoreTeamsClientAddon : ClientAddon
+{
+    private struct PlayerColorState
+    {
+        public readonly GameObject Container;
+        public readonly int TeamId;
 
+        public PlayerColorState(GameObject container, int teamId)
+        {
+            Container = container;
+            TeamId = teamId;
+        }
+    }
+
+    private static MoreTeamsClientAddon _instance;
     private IClientApi _api;
     private IClientAddonNetworkSender<AddonPacketId> _sender;
     private IClientAddonNetworkReceiver<AddonPacketId> _receiver;
+    private readonly Dictionary<ushort, PlayerColorState> _appliedPlayerColors = new Dictionary<ushort, PlayerColorState>();
     private List<TeamDefinition> _teams = BuiltinTeams.All.ToList();
     private bool _canManage;
     private bool _canCreate;

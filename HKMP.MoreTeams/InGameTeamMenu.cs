@@ -20,6 +20,7 @@ internal sealed class InGameTeamMenu {
     private static object _teamChangedSource;
     private static EventInfo _teamChangedEvent;
     private static Delegate _teamChangedHandler;
+    private static readonly List<Action<Team>> _stockTeamChangedHandlers = new List<Action<Team>>();
     private static Sprite _whiteSprite;
 
     private readonly object _settingsGroup;

@@ -14,32 +14,71 @@ internal static class HkmpRuntimeResolver {
     private const BindingFlags StaticFlags = BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
     private static readonly HashSet<string> LoadedListAssemblyPaths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
     private static readonly HashSet<string> ListAssemblyLoadWarnings = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+    private static readonly object TypeCacheSync = new object();
+    private static readonly Dictionary<string, Type> TypeCache = new Dictionary<string, Type>(StringComparer.Ordinal);
+    private static readonly HashSet<string> MissingTypeCache = new HashSet<string>(StringComparer.Ordinal);
+    private static readonly object ListAssemblyLoadSync = new object();
+    private static bool _listAssemblySearchCompleted;
+
+    static HkmpRuntimeResolver() {
+        AppDomain.CurrentDomain.AssemblyLoad += (sender, args) => {
+            lock (TypeCacheSync) {
+                TypeCache.Clear();
+                MissingTypeCache.Clear();
+            }
+        };
+    }
 
     public static Type FindType(string fullName, string simpleName) {
+        var cacheKey = !string.IsNullOrEmpty(fullName) ? fullName : simpleName;
+        if (string.IsNullOrEmpty(cacheKey)) {
+            return null;
+        }
+
         if (fullName != null && fullName.StartsWith("HKMP.List.", StringComparison.Ordinal)) {
             TryLoadListAssembly();
         }
 
-        var assemblies = AppDomain.CurrentDomain.GetAssemblies();
-        foreach (var assembly in assemblies) {
-            try {
-                var exact = assembly.GetType(fullName, false);
-                if (exact != null) {
-                    return exact;
+        lock (TypeCacheSync) {
+            if (TypeCache.TryGetValue(cacheKey, out var cachedType)) {
+                return cachedType;
+            }
+
+            if (MissingTypeCache.Contains(cacheKey)) {
+                return null;
+            }
+
+            var assemblies = AppDomain.CurrentDomain.GetAssemblies();
+            Type match = null;
+            foreach (var assembly in assemblies) {
+                try {
+                    match = assembly.GetType(fullName, false);
+                } catch {
                 }
-            } catch {
-            }
-        }
 
-        foreach (var assembly in assemblies) {
-            var match = GetLoadableTypes(assembly).FirstOrDefault(type =>
-                string.Equals(type.Name, simpleName, StringComparison.Ordinal));
-            if (match != null) {
-                return match;
+                if (match != null) {
+                    break;
+                }
             }
-        }
 
-        return null;
+            if (match == null && !string.IsNullOrEmpty(simpleName)) {
+                foreach (var assembly in assemblies) {
+                    match = GetLoadableTypes(assembly).FirstOrDefault(type =>
+                        string.Equals(type.Name, simpleName, StringComparison.Ordinal));
+                    if (match != null) {
+                        break;
+                    }
+                }
+            }
+
+            if (match == null) {
+                MissingTypeCache.Add(cacheKey);
+            } else {
+                TypeCache[cacheKey] = match;
+            }
+
+            return match;
+        }
     }
 
     private static void TryLoadListAssembly() {

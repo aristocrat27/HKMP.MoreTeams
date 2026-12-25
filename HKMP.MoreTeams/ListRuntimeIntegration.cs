@@ -369,11 +369,12 @@ internal static class ListRuntimeIntegration {
 }
 
 internal sealed class ListBridgeRetryRunner : MonoBehaviour {
+    private const float RetryInterval = 2f;
     private float _elapsed;
 
     private void Update() {
         _elapsed += Time.unscaledDeltaTime;
-        if (_elapsed < 0.5f) return;
+        if (_elapsed < RetryInterval) return;
         _elapsed = 0f;
         ListRuntimeIntegration.RetryPendingIntegrations();
     }

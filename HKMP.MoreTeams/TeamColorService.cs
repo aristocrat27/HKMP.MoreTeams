@@ -162,19 +162,27 @@ public static class TeamColorService {
 internal sealed class TeamColorRefreshRunner : MonoBehaviour {
     private MoreTeamsClientAddon _owner;
     private float _elapsed;
+    private float _attachElapsed;
 
     public void Initialize(MoreTeamsClientAddon owner) {
         _owner = owner;
     }
 
     private void Update() {
-        _elapsed += Time.unscaledDeltaTime;
+        var deltaTime = Time.unscaledDeltaTime;
+        _elapsed += deltaTime;
+        _attachElapsed += deltaTime;
+
+        if (_attachElapsed >= 1f) {
+            _attachElapsed = 0f;
+            InGameTeamMenu.TryAttachPending();
+        }
+
         if (_elapsed < 0.12f) {
             return;
         }
 
         _elapsed = 0f;
-        InGameTeamMenu.TryAttachPending();
         InGameTeamMenu.RefreshSelectionIfChanged();
         _owner?.RefreshPlayerColorsFromRunner();
     }
