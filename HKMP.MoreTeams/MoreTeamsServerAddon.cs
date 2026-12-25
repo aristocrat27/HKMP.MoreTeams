@@ -21,7 +21,7 @@ public sealed class MoreTeamsServerAddon : ServerAddon {
     private bool _creatorsBecomeLeaders;
 
     protected override string Name => "HKMP.MoreTeams";
-    protected override string Version => "1.0.1.1";
+    protected override string Version => "1.0.1.2";
     public override bool NeedsNetwork => true;
 
     private bool MovePlayersOutOfTeam(int teamId, out List<IServerPlayer> movedPlayers) {
@@ -103,7 +103,7 @@ public sealed class MoreTeamsServerAddon : ServerAddon {
         _api.ServerManager.PlayerConnectEvent += HandlePlayerConnect;
         _api.CommandManager.RegisterCommand(new MoreTeamsCommand(this));
         var addonAssembly = typeof(MoreTeamsServerAddon).Assembly;
-        Logger.Info("HKMP.MoreTeams server addon initialized; version 1.0.1.1; assembly: " + addonAssembly.FullName + "; path: " + addonAssembly.Location + "; manager type: " + _api.ServerManager.GetType().AssemblyQualifiedName + "; persistent team data: " + _store.FilePath);
+        Logger.Info("HKMP.MoreTeams server addon initialized; version 1.0.1.2; assembly: " + addonAssembly.FullName + "; path: " + addonAssembly.Location + "; manager type: " + _api.ServerManager.GetType().AssemblyQualifiedName + "; persistent team data: " + _store.FilePath);
     }
 
     internal static bool HasServerStore => _instance?._store != null;

@@ -8,8 +8,8 @@
 		<Copyright>Copyright ©  2026</Copyright>
 		<TargetFramework>net472</TargetFramework>
 		<LangVersion>latest</LangVersion>
-		<Version>1.0.1.1</Version>
-		<AssemblyVersion>1.0.1.1</AssemblyVersion>
+		<Version>1.0.1.2</Version>
+		<AssemblyVersion>1.0.1.2</AssemblyVersion>
 		<OutputPath>bin\$(Configuration)\</OutputPath>
 	</PropertyGroup>
 	<ItemGroup>
